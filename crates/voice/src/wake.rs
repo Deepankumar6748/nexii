@@ -21,8 +21,9 @@ pub fn strip_wake_phrase(transcript: &str, wake_phrase: &str) -> (bool, String) 
         }
         if let Some(rest_raw) = lower.strip_prefix(&p) {
             let offset = trimmed.len() - rest_raw.len();
-            let rest = trimmed[offset..]
-                .trim_start_matches(|c: char| c.is_whitespace() || matches!(c, ',' | ':' | ';' | '.' | '!'));
+            let rest = trimmed[offset..].trim_start_matches(|c: char| {
+                c.is_whitespace() || matches!(c, ',' | ':' | ';' | '.' | '!')
+            });
             return (true, rest.trim().to_string());
         }
     }

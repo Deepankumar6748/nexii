@@ -40,7 +40,9 @@ impl WhisperDaemon {
         let mut ready_line = String::new();
         stdout.read_line(&mut ready_line)?;
         if !ready_line.contains("\"ready\"") {
-            return Err(anyhow!("whisper daemon failed startup handshake: {ready_line}"));
+            return Err(anyhow!(
+                "whisper daemon failed startup handshake: {ready_line}"
+            ));
         }
         Ok(Self {
             child,
@@ -107,7 +109,11 @@ impl SttEngine for LocalSttEngine {
             let floats: Vec<f32> = pcm16.iter().map(|&s| s as f32 / 32768.0).collect();
             resample_to_16k_mono(&floats, sample_rate, 1)
         };
-        let peak = samples.iter().map(|s| s.saturating_abs()).max().unwrap_or(0);
+        let peak = samples
+            .iter()
+            .map(|s| s.saturating_abs())
+            .max()
+            .unwrap_or(0);
         if peak < 120 {
             return Ok(String::new());
         }
@@ -122,7 +128,8 @@ impl SttEngine for LocalSttEngine {
         let models_dir = self.models_dir.clone();
         let daemon = self.daemon.clone();
 
-        tokio::task::spawn_blocking(move || transcribe_blocking(&models_dir, &daemon, &wav_bytes)).await?
+        tokio::task::spawn_blocking(move || transcribe_blocking(&models_dir, &daemon, &wav_bytes))
+            .await?
     }
 }
 
@@ -214,7 +221,9 @@ fn transcribe_blocking(
     #[cfg(not(windows))]
     {
         let _ = (models_dir, wav_path);
-        Err(anyhow!("No local STT backend configured (set NEXII_STT_CMD)"))
+        Err(anyhow!(
+            "No local STT backend configured (set NEXII_STT_CMD)"
+        ))
     }
 }
 

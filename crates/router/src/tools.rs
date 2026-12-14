@@ -35,14 +35,20 @@ impl ToolRegistry {
             default_timezone: default_timezone.clone(),
         };
         let builtins: Vec<Arc<dyn AgentTool>> = vec![
-            Arc::new(TasksQueryTool { store: store.clone() }),
-            Arc::new(TasksUpsertTool { store: store.clone() }),
+            Arc::new(TasksQueryTool {
+                store: store.clone(),
+            }),
+            Arc::new(TasksUpsertTool {
+                store: store.clone(),
+            }),
             Arc::new(RemindersSetTool {
                 store: store.clone(),
                 clock: clock.clone(),
                 timezone: default_timezone,
             }),
-            Arc::new(RemindersCancelTool { store: store.clone() }),
+            Arc::new(RemindersCancelTool {
+                store: store.clone(),
+            }),
             Arc::new(FocusStartTool {
                 store: store.clone(),
                 clock: clock.clone(),
@@ -51,10 +57,18 @@ impl ToolRegistry {
                 store: store.clone(),
                 clock: clock.clone(),
             }),
-            Arc::new(FocusExtendTool { store: store.clone() }),
-            Arc::new(ProjectStatusTool { store: store.clone() }),
-            Arc::new(MemoryRecallTool { store: store.clone() }),
-            Arc::new(MemoryRememberTool { store: store.clone() }),
+            Arc::new(FocusExtendTool {
+                store: store.clone(),
+            }),
+            Arc::new(ProjectStatusTool {
+                store: store.clone(),
+            }),
+            Arc::new(MemoryRecallTool {
+                store: store.clone(),
+            }),
+            Arc::new(MemoryRememberTool {
+                store: store.clone(),
+            }),
             Arc::new(FileReadTool),
             Arc::new(FsWriteTool),
             Arc::new(ShellExecTool {
@@ -119,10 +133,7 @@ impl ToolRegistry {
                 ))
             }
             "reminders_cancel" => {
-                let is_all = args
-                    .get("all")
-                    .and_then(|v| v.as_bool())
-                    .unwrap_or(false);
+                let is_all = args.get("all").and_then(|v| v.as_bool()).unwrap_or(false);
                 Ok(PolicyEngine::build_request(
                     Capability::Schedule,
                     if is_all {
@@ -196,7 +207,9 @@ impl ToolRegistry {
                     .classify_input(raw)
                     .map_err(|e| anyhow!("{e}"))?;
                 let cap = match zone {
-                    PathZone::NexiiWorkdir => Capability::FsWriteNexiiWorkdir { path: norm.clone() },
+                    PathZone::NexiiWorkdir => {
+                        Capability::FsWriteNexiiWorkdir { path: norm.clone() }
+                    }
                     PathZone::GitHubRoot => Capability::FsWriteRepo { path: norm.clone() },
                     PathZone::OutsideRoot => Capability::FsAny {
                         path: norm.clone(),
@@ -238,7 +251,11 @@ impl ToolRegistry {
         }
     }
 
-    pub fn open_validated_handle(&self, tool_name: &str, args: &Value) -> Result<Option<ValidatedHandle>> {
+    pub fn open_validated_handle(
+        &self,
+        tool_name: &str,
+        args: &Value,
+    ) -> Result<Option<ValidatedHandle>> {
         match tool_name {
             "file_read" => {
                 let raw = args
@@ -366,7 +383,10 @@ impl AgentTool for TasksUpsertTool {
             .ok_or_else(|| anyhow!("missing non-empty 'title'"))?
             .to_string();
         let id = args.get("id").and_then(|v| v.as_str()).map(String::from);
-        let project = args.get("project").and_then(|v| v.as_str()).map(String::from);
+        let project = args
+            .get("project")
+            .and_then(|v| v.as_str())
+            .map(String::from);
         let status = args
             .get("status")
             .and_then(|v| v.as_str())
@@ -378,12 +398,16 @@ impl AgentTool for TasksUpsertTool {
             .and_then(|v| v.as_u64())
             .map(|v| v as u32);
 
-        let (task, undo) =
-            self.store
-                .upsert_task(id, title, project, status, priority, None, est)?;
+        let (task, undo) = self
+            .store
+            .upsert_task(id, title, project, status, priority, None, est)?;
         Ok(ToolOutcome {
             ok: true,
-            summary: format!("Saved task '{}' (status: {}).", task.title, task.status.as_str()),
+            summary: format!(
+                "Saved task '{}' (status: {}).",
+                task.title,
+                task.status.as_str()
+            ),
             data: serde_json::to_value(&task)?,
             tainted_by: None,
             undo_token: Some(undo),
@@ -436,7 +460,10 @@ impl AgentTool for RemindersSetTool {
         } else {
             return Err(anyhow!("provide either 'in_minutes' or 'trigger_at'"));
         };
-        let task_id = args.get("task_id").and_then(|v| v.as_str()).map(String::from);
+        let task_id = args
+            .get("task_id")
+            .and_then(|v| v.as_str())
+            .map(String::from);
 
         let (rem, undo) = self.store.create_reminder(
             message,
@@ -447,7 +474,11 @@ impl AgentTool for RemindersSetTool {
         )?;
         Ok(ToolOutcome {
             ok: true,
-            summary: format!("Reminder set for {}: '{}'.", rem.trigger_at.format("%H:%M UTC"), rem.message),
+            summary: format!(
+                "Reminder set for {}: '{}'.",
+                rem.trigger_at.format("%H:%M UTC"),
+                rem.message
+            ),
             data: serde_json::to_value(&rem)?,
             tainted_by: None,
             undo_token: (!undo.is_empty()).then_some(undo),
@@ -539,8 +570,13 @@ impl AgentTool for FocusStartTool {
             .ok_or_else(|| anyhow!("missing 'label'"))?
             .to_string();
         let mins = args.get("minutes").and_then(|v| v.as_u64()).unwrap_or(45) as u32;
-        let task_id = args.get("task_id").and_then(|v| v.as_str()).map(String::from);
-        let sess = self.store.start_focus(label, mins, task_id, self.clock.now())?;
+        let task_id = args
+            .get("task_id")
+            .and_then(|v| v.as_str())
+            .map(String::from);
+        let sess = self
+            .store
+            .start_focus(label, mins, task_id, self.clock.now())?;
         Ok(ToolOutcome {
             ok: true,
             summary: format!("Focus sprint started: '{}' for {mins} minutes.", sess.label),
@@ -576,7 +612,10 @@ impl AgentTool for FocusEndTool {
         })
     }
     async fn execute(&self, args: Value, _ctx: ToolContext) -> Result<ToolOutcome> {
-        let completed = args.get("completed").and_then(|v| v.as_bool()).unwrap_or(true);
+        let completed = args
+            .get("completed")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(true);
         let outcome = if completed {
             FocusOutcome::Completed
         } else {
@@ -585,7 +624,11 @@ impl AgentTool for FocusEndTool {
         if let Some(sess) = self.store.finish_active_focus(outcome, self.clock.now())? {
             Ok(ToolOutcome {
                 ok: true,
-                summary: format!("Focus session '{}' marked {}.", sess.label, sess.outcome.as_str()),
+                summary: format!(
+                    "Focus session '{}' marked {}.",
+                    sess.label,
+                    sess.outcome.as_str()
+                ),
                 data: serde_json::to_value(&sess)?,
                 tainted_by: None,
                 undo_token: None,
@@ -671,7 +714,10 @@ impl AgentTool for ProjectStatusTool {
         })
     }
     async fn execute(&self, args: Value, _ctx: ToolContext) -> Result<ToolOutcome> {
-        let filter = args.get("project").and_then(|v| v.as_str()).map(|s| s.to_ascii_lowercase());
+        let filter = args
+            .get("project")
+            .and_then(|v| v.as_str())
+            .map(|s| s.to_ascii_lowercase());
         let snaps = self.store.list_project_snapshots()?;
         let matched: Vec<_> = snaps
             .into_iter()
@@ -760,9 +806,21 @@ impl AgentTool for MemoryRememberTool {
         })
     }
     async fn execute(&self, args: Value, _ctx: ToolContext) -> Result<ToolOutcome> {
-        let subject = args.get("subject").and_then(|v| v.as_str()).ok_or_else(|| anyhow!("missing 'subject'"))?.to_string();
-        let predicate = args.get("predicate").and_then(|v| v.as_str()).ok_or_else(|| anyhow!("missing 'predicate'"))?.to_string();
-        let object = args.get("object").and_then(|v| v.as_str()).ok_or_else(|| anyhow!("missing 'object'"))?.to_string();
+        let subject = args
+            .get("subject")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| anyhow!("missing 'subject'"))?
+            .to_string();
+        let predicate = args
+            .get("predicate")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| anyhow!("missing 'predicate'"))?
+            .to_string();
+        let object = args
+            .get("object")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| anyhow!("missing 'object'"))?
+            .to_string();
         let fact = self.store.remember_fact(
             subject,
             predicate,
@@ -773,7 +831,10 @@ impl AgentTool for MemoryRememberTool {
         )?;
         Ok(ToolOutcome {
             ok: true,
-            summary: format!("Remembered: {} {} {}.", fact.subject, fact.predicate, fact.object),
+            summary: format!(
+                "Remembered: {} {} {}.",
+                fact.subject, fact.predicate, fact.object
+            ),
             data: serde_json::to_value(&fact)?,
             tainted_by: None,
             undo_token: None,
@@ -807,7 +868,11 @@ impl AgentTool for FileReadTool {
         })
     }
     async fn execute(&self, _args: Value, ctx: ToolContext) -> Result<ToolOutcome> {
-        let Some(ValidatedHandle::ReadFile { mut file, display_path }) = ctx.validated_handle else {
+        let Some(ValidatedHandle::ReadFile {
+            mut file,
+            display_path,
+        }) = ctx.validated_handle
+        else {
             return Err(anyhow!("file_read requires validated handle from sandbox"));
         };
         let mut buf = vec![0u8; 16 * 1024];
@@ -853,7 +918,11 @@ impl AgentTool for FsWriteTool {
             .get("content")
             .and_then(|v| v.as_str())
             .ok_or_else(|| anyhow!("missing 'content'"))?;
-        let Some(ValidatedHandle::WriteFile { mut file, display_path }) = ctx.validated_handle else {
+        let Some(ValidatedHandle::WriteFile {
+            mut file,
+            display_path,
+        }) = ctx.validated_handle
+        else {
             return Err(anyhow!("fs_write requires validated handle from sandbox"));
         };
         file.set_len(0)?;
@@ -911,7 +980,12 @@ impl AgentTool for ShellExecTool {
             .await?;
         let stdout = String::from_utf8_lossy(&out.stdout);
         let stderr = String::from_utf8_lossy(&out.stderr);
-        let combined = format!("exit={:?}\nstdout:\n{}\nstderr:\n{}", out.status.code(), stdout, stderr);
+        let combined = format!(
+            "exit={:?}\nstdout:\n{}\nstderr:\n{}",
+            out.status.code(),
+            stdout,
+            stderr
+        );
         let wrapped = wrap_untrusted(&format!("exec:{}", argv[0]), &combined, 8192);
         Ok(ToolOutcome {
             ok: out.status.success(),

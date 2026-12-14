@@ -110,7 +110,8 @@ impl AgentRouter {
         let mut loop_history = history.to_vec();
         let mut current_user_msg = user_text.to_string();
         let mut schema_retries = 0u8;
-        let mut deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(self.turn_deadline_secs);
+        let mut deadline =
+            tokio::time::Instant::now() + std::time::Duration::from_secs(self.turn_deadline_secs);
 
         for iter in 0..self.max_iterations {
             if cancel.is_cancelled() || tokio::time::Instant::now() >= deadline {
@@ -134,7 +135,11 @@ impl AgentRouter {
             });
 
             let specs = self.tools.specs();
-            let mut rx = match self.llm.stream_with_tools(&prompt, &specs, cancel.clone()).await {
+            let mut rx = match self
+                .llm
+                .stream_with_tools(&prompt, &specs, cancel.clone())
+                .await
+            {
                 Ok(r) => r,
                 Err(e) => {
                     warn!("LLM call failed: {e}");
@@ -257,7 +262,9 @@ impl AgentRouter {
             );
         }
 
-        let fallback = "I hit the maximum tool steps for this turn. Please check the partial state on screen.".to_string();
+        let fallback =
+            "I hit the maximum tool steps for this turn. Please check the partial state on screen."
+                .to_string();
         if let Some(tx) = &events_tx {
             let _ = tx.send(RouterEvent::Done(fallback.clone())).await;
         }
@@ -276,11 +283,14 @@ impl AgentRouter {
         args: Value,
         turn_ctx: &mut TurnContext,
         idempotency_key: &str,
-    ) -> std::result::Result<(String, std::time::Duration), (anyhow::Error, std::time::Duration)> {
-        let tool = self
-            .tools
-            .get(tool_name)
-            .ok_or_else(|| (anyhow::anyhow!("unknown tool '{tool_name}'"), std::time::Duration::ZERO))?;
+    ) -> std::result::Result<(String, std::time::Duration), (anyhow::Error, std::time::Duration)>
+    {
+        let tool = self.tools.get(tool_name).ok_or_else(|| {
+            (
+                anyhow::anyhow!("unknown tool '{tool_name}'"),
+                std::time::Duration::ZERO,
+            )
+        })?;
         let cap_req = self
             .tools
             .build_capability_request(tool_name, &args)
@@ -360,7 +370,10 @@ impl AgentRouter {
             .await
             .map_err(|_| {
                 (
-                    anyhow::anyhow!("tool '{tool_name}' timed out after {}s", self.tool_timeout_secs),
+                    anyhow::anyhow!(
+                        "tool '{tool_name}' timed out after {}s",
+                        self.tool_timeout_secs
+                    ),
                     approval_wait,
                 )
             })?
@@ -395,7 +408,9 @@ impl AgentRouter {
                     Ok("No active focus session.".into())
                 }
             }
-            Tier1Intent::FocusResume => Ok("Ready to resume focus—say 'start 45 minute focus' when ready.".into()),
+            Tier1Intent::FocusResume => {
+                Ok("Ready to resume focus—say 'start 45 minute focus' when ready.".into())
+            }
             Tier1Intent::FocusStart { mins, label } => {
                 let s = store.start_focus(label, mins, None, now)?;
                 Ok(format!("Focus started: '{}' for {mins} minutes.", s.label))
@@ -430,10 +445,10 @@ impl AgentRouter {
                     .unwrap_or_else(|| project.clone());
                 let snaps = store.list_project_snapshots()?;
                 let q = resolved.to_ascii_lowercase();
-                if let Some(s) = snaps
-                    .into_iter()
-                    .find(|p| p.name.eq_ignore_ascii_case(&resolved) || p.name.to_ascii_lowercase().contains(&q))
-                {
+                if let Some(s) = snaps.into_iter().find(|p| {
+                    p.name.eq_ignore_ascii_case(&resolved)
+                        || p.name.to_ascii_lowercase().contains(&q)
+                }) {
                     let commit_note = s
                         .recent_commits
                         .first()
@@ -448,15 +463,8 @@ impl AgentRouter {
                 }
             }
             Tier1Intent::AddTask { title } => {
-                let (task, _) = store.upsert_task(
-                    None,
-                    title,
-                    None,
-                    TaskStatus::Today,
-                    2,
-                    None,
-                    None,
-                )?;
+                let (task, _) =
+                    store.upsert_task(None, title, None, TaskStatus::Today, 2, None, None)?;
                 Ok(format!("Added task: '{}'.", task.title))
             }
             Tier1Intent::MarkDone { query } => {
@@ -535,7 +543,15 @@ impl AgentRouter {
         } else {
             tasks
                 .iter()
-                .map(|t| format!("- [id={}|P{}|{}] {}", t.id, t.priority, t.status.as_str(), t.title))
+                .map(|t| {
+                    format!(
+                        "- [id={}|P{}|{}] {}",
+                        t.id,
+                        t.priority,
+                        t.status.as_str(),
+                        t.title
+                    )
+                })
                 .collect::<Vec<_>>()
                 .join("\n")
         };

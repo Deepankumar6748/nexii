@@ -62,9 +62,11 @@ impl PathSandbox {
             path: workdir.as_ref().display().to_string(),
             reason: e.to_string(),
         })?;
-        std::fs::create_dir_all(brain_state_dir.as_ref()).map_err(|e| SandboxError::InvalidRoot {
-            path: brain_state_dir.as_ref().display().to_string(),
-            reason: e.to_string(),
+        std::fs::create_dir_all(brain_state_dir.as_ref()).map_err(|e| {
+            SandboxError::InvalidRoot {
+                path: brain_state_dir.as_ref().display().to_string(),
+                reason: e.to_string(),
+            }
         })?;
 
         let github_root = canonical_dos_path(github_root.as_ref())?;
@@ -101,7 +103,9 @@ impl PathSandbox {
         };
         let normalized = expand_long_prefix_no_follow(&normalize_lexical(&abs));
 
-        if let Some(reason) = check_deny_list(&normalized, &self.brain_state_dir, Some(&self.workdir)) {
+        if let Some(reason) =
+            check_deny_list(&normalized, &self.brain_state_dir, Some(&self.workdir))
+        {
             return Err(SandboxError::HardDenied {
                 rule: reason.rule,
                 message: reason.message,
@@ -131,11 +135,16 @@ impl PathSandbox {
 
     /// Opens an existing file for reading after explicit UI approval for an out-of-root path.
     /// Still enforces syntax checks, reparse-point safety, and the hard deny-list.
-    pub fn open_read_approved_any(&self, raw_input: &str) -> Result<ValidatedOpenFile, SandboxError> {
+    pub fn open_read_approved_any(
+        &self,
+        raw_input: &str,
+    ) -> Result<ValidatedOpenFile, SandboxError> {
         let (_, normalized) = self.classify_input(raw_input)?;
         let opened = open_existing_no_reparse(&normalized)?;
         let final_path = final_dos_path_from_file(&opened, &normalized)?;
-        if let Some(reason) = check_deny_list(&final_path, &self.brain_state_dir, Some(&self.workdir)) {
+        if let Some(reason) =
+            check_deny_list(&final_path, &self.brain_state_dir, Some(&self.workdir))
+        {
             return Err(SandboxError::HardDenied {
                 rule: reason.rule,
                 message: reason.message,
@@ -178,16 +187,20 @@ impl PathSandbox {
         create_new_only: bool,
     ) -> Result<ValidatedOpenFile, SandboxError> {
         let (_, normalized) = self.classify_input(raw_input)?;
-        if let Some(reason) = check_deny_list(&normalized, &self.brain_state_dir, Some(&self.workdir)) {
+        if let Some(reason) =
+            check_deny_list(&normalized, &self.brain_state_dir, Some(&self.workdir))
+        {
             return Err(SandboxError::HardDenied {
                 rule: reason.rule,
                 message: reason.message,
             });
         }
-        let parent = normalized.parent().ok_or_else(|| SandboxError::UnsafePath {
-            path: normalized.display().to_string(),
-            reason: "target has no parent directory".into(),
-        })?;
+        let parent = normalized
+            .parent()
+            .ok_or_else(|| SandboxError::UnsafePath {
+                path: normalized.display().to_string(),
+                reason: "target has no parent directory".into(),
+            })?;
         self.open_write_verified_under(&normalized, parent, create_new_only)
     }
 
@@ -205,7 +218,9 @@ impl PathSandbox {
                 path: final_path.display().to_string(),
             });
         }
-        if let Some(reason) = check_deny_list(&final_path, &self.brain_state_dir, Some(&self.workdir)) {
+        if let Some(reason) =
+            check_deny_list(&final_path, &self.brain_state_dir, Some(&self.workdir))
+        {
             return Err(SandboxError::HardDenied {
                 rule: reason.rule,
                 message: reason.message,
@@ -226,10 +241,12 @@ impl PathSandbox {
         allowed_root: &Path,
         create_new_only: bool,
     ) -> Result<ValidatedOpenFile, SandboxError> {
-        let parent = normalized.parent().ok_or_else(|| SandboxError::UnsafePath {
-            path: normalized.display().to_string(),
-            reason: "missing parent directory".into(),
-        })?;
+        let parent = normalized
+            .parent()
+            .ok_or_else(|| SandboxError::UnsafePath {
+                path: normalized.display().to_string(),
+                reason: "missing parent directory".into(),
+            })?;
 
         // Ensure no existing directory segment up to parent is a reparse point before creating subdirs.
         verify_existing_prefix_no_reparse(allowed_root, parent)?;
@@ -248,12 +265,18 @@ impl PathSandbox {
             });
         }
 
-        let file_name = normalized.file_name().ok_or_else(|| SandboxError::UnsafePath {
-            path: normalized.display().to_string(),
-            reason: "missing file name".into(),
-        })?;
+        let file_name = normalized
+            .file_name()
+            .ok_or_else(|| SandboxError::UnsafePath {
+                path: normalized.display().to_string(),
+                reason: "missing file name".into(),
+            })?;
         let target_via_verified_parent = final_parent.join(file_name);
-        if let Some(reason) = check_deny_list(&target_via_verified_parent, &self.brain_state_dir, Some(&self.workdir)) {
+        if let Some(reason) = check_deny_list(
+            &target_via_verified_parent,
+            &self.brain_state_dir,
+            Some(&self.workdir),
+        ) {
             return Err(SandboxError::HardDenied {
                 rule: reason.rule,
                 message: reason.message,
@@ -267,7 +290,9 @@ impl PathSandbox {
                 path: final_path.display().to_string(),
             });
         }
-        if let Some(reason) = check_deny_list(&final_path, &self.brain_state_dir, Some(&self.workdir)) {
+        if let Some(reason) =
+            check_deny_list(&final_path, &self.brain_state_dir, Some(&self.workdir))
+        {
             return Err(SandboxError::HardDenied {
                 rule: reason.rule,
                 message: reason.message,
@@ -295,7 +320,11 @@ pub fn validate_model_path_syntax(raw: &str) -> Result<(), SandboxError> {
             reason: "null byte in path".into(),
         });
     }
-    if raw.starts_with(r"\\?\") || raw.starts_with(r"\\.\") || raw.starts_with(r"\\") || raw.starts_with("//") {
+    if raw.starts_with(r"\\?\")
+        || raw.starts_with(r"\\.\")
+        || raw.starts_with(r"\\")
+        || raw.starts_with("//")
+    {
         return Err(SandboxError::UnsafePath {
             path: raw.into(),
             reason: "UNC or device namespace prefix rejected".into(),
@@ -471,7 +500,10 @@ fn expand_long_prefix_no_follow(path: &Path) -> PathBuf {
 #[cfg(windows)]
 fn to_wide_null(p: &Path) -> Vec<u16> {
     use std::os::windows::ffi::OsStrExt;
-    p.as_os_str().encode_wide().chain(std::iter::once(0)).collect()
+    p.as_os_str()
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect()
 }
 
 #[cfg(windows)]
@@ -640,7 +672,11 @@ fn open_write_no_reparse(p: &Path, create_new_only: bool) -> Result<File, Sandbo
         CREATE_NEW, CreateFileW, FILE_FLAG_OPEN_REPARSE_POINT, FILE_SHARE_READ, OPEN_ALWAYS,
     };
 
-    let disposition = if create_new_only { CREATE_NEW } else { OPEN_ALWAYS };
+    let disposition = if create_new_only {
+        CREATE_NEW
+    } else {
+        OPEN_ALWAYS
+    };
     let wide = to_wide_null(p);
     let handle = unsafe {
         CreateFileW(
@@ -790,7 +826,11 @@ mod tests {
     fn enforces_syntax_boundaries_spaces_and_denylist() {
         let tmp = TempDir::new().unwrap();
         let github_root = tmp.path().join("TestUser").join("Documents").join("GitHub");
-        let workdir = tmp.path().join("LocalAppData").join("nexii").join("workdir");
+        let workdir = tmp
+            .path()
+            .join("LocalAppData")
+            .join("nexii")
+            .join("workdir");
         let state_dir = tmp.path().join("LocalAppData").join("nexii");
         let repo = github_root.join("NexInvo");
         let outside = tmp.path().join("Desktop");
@@ -818,7 +858,9 @@ mod tests {
 
         // Allowed write inside workdir
         let note_path = workdir.join("notes").join("standup.md");
-        let mut w = sb.open_write_in_workdir(note_path.to_str().unwrap(), false).unwrap();
+        let mut w = sb
+            .open_write_in_workdir(note_path.to_str().unwrap(), false)
+            .unwrap();
         writeln!(w.file, "# Standup").unwrap();
 
         // Reject ADS, device names, UNC, verbatim prefix, trailing dot/space
@@ -886,7 +928,9 @@ mod tests {
 
         let sb = PathSandbox::new(&github_root, &workdir, &state_dir).unwrap();
         let attempt = junction.join("secret.txt");
-        let err = sb.open_read_in_github(attempt.to_str().unwrap()).unwrap_err();
+        let err = sb
+            .open_read_in_github(attempt.to_str().unwrap())
+            .unwrap_err();
         assert!(
             matches!(err, SandboxError::ReparsePointBlocked { .. }),
             "expected ReparsePointBlocked, got {err:?}"
@@ -910,7 +954,11 @@ mod tests {
         let wide = to_wide_null(&readme);
         let mut short_buf = vec![0u16; 1024];
         let len = unsafe {
-            GetShortPathNameW(wide.as_ptr(), short_buf.as_mut_ptr(), short_buf.len() as u32)
+            GetShortPathNameW(
+                wide.as_ptr(),
+                short_buf.as_mut_ptr(),
+                short_buf.len() as u32,
+            )
         };
         assert!(len > 0);
         let short_str = String::from_utf16_lossy(&short_buf[..len as usize]);

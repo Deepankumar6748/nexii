@@ -155,7 +155,10 @@ pub fn default_brain_state_dir() -> PathBuf {
     if let Ok(local) = std::env::var("LOCALAPPDATA") {
         PathBuf::from(local).join("nexii")
     } else if let Ok(home) = std::env::var("HOME") {
-        PathBuf::from(home).join(".local").join("share").join("nexii")
+        PathBuf::from(home)
+            .join(".local")
+            .join("share")
+            .join("nexii")
     } else {
         std::env::temp_dir().join("nexii")
     }
@@ -165,7 +168,10 @@ pub fn default_desk_state_dir() -> PathBuf {
     if let Ok(local) = std::env::var("LOCALAPPDATA") {
         PathBuf::from(local).join("nexii-desk")
     } else if let Ok(home) = std::env::var("HOME") {
-        PathBuf::from(home).join(".local").join("share").join("nexii-desk")
+        PathBuf::from(home)
+            .join(".local")
+            .join("share")
+            .join("nexii-desk")
     } else {
         std::env::temp_dir().join("nexii-desk")
     }

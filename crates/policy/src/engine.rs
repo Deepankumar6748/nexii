@@ -44,7 +44,10 @@ impl ApprovalStore {
         if !result.approved {
             return Err("approval was denied".into());
         }
-        if result.channel != "laptop_ui" && result.channel != "local_ui" && result.channel != "cli_ui" {
+        if result.channel != "laptop_ui"
+            && result.channel != "local_ui"
+            && result.channel != "cli_ui"
+        {
             return Err(format!(
                 "channel '{}' is not allowed to grant privileged approvals",
                 result.channel
@@ -122,21 +125,36 @@ impl PolicyEngine {
                 format!("Read file under GitHub: {}{}", path.display(), taint_note)
             }
             Capability::FsWriteNexiiWorkdir { path } => {
-                format!("Write note in Nexii workdir: {}{}", path.display(), taint_note)
+                format!(
+                    "Write note in Nexii workdir: {}{}",
+                    path.display(),
+                    taint_note
+                )
             }
             Capability::FsWriteRepo { path } => {
-                format!("Modify file in GitHub repo: {}{}", path.display(), taint_note)
+                format!(
+                    "Modify file in GitHub repo: {}{}",
+                    path.display(),
+                    taint_note
+                )
             }
             Capability::FsAny { path, write } => {
                 let verb = if *write { "Write" } else { "Read" };
-                format!("{verb} outside Documents\\GitHub: {}{}", path.display(), taint_note)
+                format!(
+                    "{verb} outside Documents\\GitHub: {}{}",
+                    path.display(),
+                    taint_note
+                )
             }
             Capability::Exec { argv } => {
                 format!("Execute command: `{}`{}", argv.join(" "), taint_note)
             }
             Capability::GitRead { repo } => format!("Inspect git status of {repo}"),
             Capability::Schedule => {
-                format!("Update schedule/task/focus: {}{}", req.target_display, taint_note)
+                format!(
+                    "Update schedule/task/focus: {}{}",
+                    req.target_display, taint_note
+                )
             }
             Capability::MemoryRead => "Recall memory facts".to_string(),
             Capability::MemoryWrite => {
@@ -171,9 +189,7 @@ impl PolicyGate for PolicyEngine {
         if matches!(req.risk, RiskLevel::Privileged | RiskLevel::Destructive)
             || matches!(
                 req.capability,
-                Capability::FsWriteRepo { .. }
-                    | Capability::FsAny { .. }
-                    | Capability::Exec { .. }
+                Capability::FsWriteRepo { .. } | Capability::FsAny { .. } | Capability::Exec { .. }
             )
         {
             let card = ApprovalCard::new(
@@ -225,7 +241,10 @@ mod tests {
             "Add task: Fix OCR".into(),
             r#"{"title":"Fix OCR"}"#.into(),
         );
-        assert!(matches!(engine.decide(&sched_req, &clean_turn), PolicyDecision::Allow));
+        assert!(matches!(
+            engine.decide(&sched_req, &clean_turn),
+            PolicyDecision::Allow
+        ));
 
         // Tainted turn must escalate Schedule mutation to RequireApproval
         let mut tainted_turn = TurnContext::new("turn-2", "desk_ui");
@@ -243,10 +262,12 @@ mod tests {
             channel: "voice".into(),
             typed_confirmation: None,
         };
-        assert!(engine
-            .approvals
-            .verify_and_consume(&voice_res, &card.capability, &card.args_hash)
-            .is_err());
+        assert!(
+            engine
+                .approvals
+                .verify_and_consume(&voice_res, &card.capability, &card.args_hash)
+                .is_err()
+        );
 
         let ui_res = ApprovalResult {
             request_id: card.request_id.clone(),
@@ -254,14 +275,18 @@ mod tests {
             channel: "laptop_ui".into(),
             typed_confirmation: None,
         };
-        assert!(engine
-            .approvals
-            .verify_and_consume(&ui_res, &card.capability, &card.args_hash)
-            .is_ok());
+        assert!(
+            engine
+                .approvals
+                .verify_and_consume(&ui_res, &card.capability, &card.args_hash)
+                .is_ok()
+        );
         // Replay must fail
-        assert!(engine
-            .approvals
-            .verify_and_consume(&ui_res, &card.capability, &card.args_hash)
-            .is_err());
+        assert!(
+            engine
+                .approvals
+                .verify_and_consume(&ui_res, &card.capability, &card.args_hash)
+                .is_err()
+        );
     }
 }

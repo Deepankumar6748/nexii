@@ -25,10 +25,13 @@ async fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
 
     if args.get(1).map(String::as_str) == Some("wake") {
-        let mac = args
-            .get(2)
-            .ok_or_else(|| anyhow::anyhow!("usage: nexii-desk wake <AA:BB:CC:DD:EE:FF> [broadcast:9]"))?;
-        let target = args.get(3).map(String::as_str).unwrap_or("255.255.255.255:9");
+        let mac = args.get(2).ok_or_else(|| {
+            anyhow::anyhow!("usage: nexii-desk wake <AA:BB:CC:DD:EE:FF> [broadcast:9]")
+        })?;
+        let target = args
+            .get(3)
+            .map(String::as_str)
+            .unwrap_or("255.255.255.255:9");
         send_wol_packet(mac, target)?;
         println!("Sent Wake-on-LAN magic packet to {mac} via {target}.");
         return Ok(());
@@ -57,7 +60,9 @@ async fn main() -> Result<()> {
             }
         }
         if code.len() != 6 {
-            anyhow::bail!("usage: nexii-desk pair --url wss://... --code <6-digit> [--name laptop]");
+            anyhow::bail!(
+                "usage: nexii-desk pair --url wss://... --code <6-digit> [--name laptop]"
+            );
         }
         let creds = pair_with_brain(&url, &code, &name, &paths).await?;
         println!(
@@ -86,15 +91,16 @@ async fn main() -> Result<()> {
         ..Default::default()
     }));
     let (web_tx, mut web_rx) = tokio::sync::mpsc::channel::<(Option<String>, WireKind)>(64);
-    let web_addr =
-        start_local_web_ui(cfg.client.local_ui_bind.clone(), ui_state.clone(), web_tx)
-            .await
-            .ok();
+    let web_addr = start_local_web_ui(cfg.client.local_ui_bind.clone(), ui_state.clone(), web_tx)
+        .await
+        .ok();
 
     if let Some(addr) = web_addr {
         println!("Local Web Console: http://{addr}");
     }
-    println!("Commands: type any message, or '/think <msg>', 'approve <id> [confirm]', 'deny <id>', 'cancel', 'quit'.");
+    println!(
+        "Commands: type any message, or '/think <msg>', 'approve <id> [confirm]', 'deny <id>', 'cancel', 'quit'."
+    );
 
     // Dedicated OS thread for stdin so Windows console ReadFile is never cancelled by tokio::select!
     let (line_tx, mut line_rx) = tokio::sync::mpsc::unbounded_channel::<Option<String>>();
@@ -230,9 +236,7 @@ async fn main() -> Result<()> {
             ..
         } = ready
         {
-            println!(
-                "\nConnected to {server_version} (model: {brain_model}) via pinned TLS 1.3."
-            );
+            println!("\nConnected to {server_version} (model: {brain_model}) via pinned TLS 1.3.");
         }
 
         let mut handle = spawn_session_loop(

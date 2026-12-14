@@ -45,7 +45,10 @@ impl WorkScheduler {
         let now = self.clock.now();
         if let Ok(overdue) = self.store.coalesce_overdue_reminders(now, 60) {
             if !overdue.is_empty() {
-                info!(count = overdue.len(), "coalesced overdue reminders on startup");
+                info!(
+                    count = overdue.len(),
+                    "coalesced overdue reminders on startup"
+                );
                 let _ = tx.send(WorkEvent::OverdueCoalesced(overdue)).await;
             }
         }
@@ -115,7 +118,8 @@ impl WorkScheduler {
 
         if let Ok(Some(focus)) = self.store.active_focus() {
             if now >= focus.planned_end_at {
-                if let Ok(Some(done)) = self.store.finish_active_focus(FocusOutcome::Completed, now) {
+                if let Ok(Some(done)) = self.store.finish_active_focus(FocusOutcome::Completed, now)
+                {
                     let _ = tx.send(WorkEvent::FocusCheckIn(done)).await;
                 }
             }
@@ -173,7 +177,9 @@ mod tests {
                 None,
             )
             .unwrap();
-        let _focus = store.start_focus("NexInvo API".into(), 1, None, t0).unwrap();
+        let _focus = store
+            .start_focus("NexInvo API".into(), 1, None, t0)
+            .unwrap();
 
         let sched = WorkScheduler::new(store.clone(), clock.clone());
         let (tx, mut rx) = mpsc::channel(8);

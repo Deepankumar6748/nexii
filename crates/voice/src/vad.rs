@@ -49,7 +49,8 @@ impl EnergyVad {
     }
 
     pub fn current_threshold(&self) -> f32 {
-        self.rms_threshold.max(self.noise_floor_rms * self.snr_multiplier)
+        self.rms_threshold
+            .max(self.noise_floor_rms * self.snr_multiplier)
     }
 
     pub fn push_frame(&mut self, frame: &[i16]) -> VadEvent {

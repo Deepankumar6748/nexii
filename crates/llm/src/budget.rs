@@ -80,10 +80,7 @@ impl ContextBudgetManager {
 }
 
 fn history_tokens(history: &[ChatMessage]) -> usize {
-    history
-        .iter()
-        .map(|m| approx_tokens(&m.content) + 8)
-        .sum()
+    history.iter().map(|m| approx_tokens(&m.content) + 8).sum()
 }
 
 #[cfg(test)]

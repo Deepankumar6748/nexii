@@ -99,16 +99,24 @@ pub fn decode_wav_i16(bytes: &[u8]) -> Result<(u32, Vec<i16>)> {
 
     while pos + 8 <= bytes.len() {
         let id = &bytes[pos..pos + 4];
-        let size = u32::from_le_bytes([bytes[pos + 4], bytes[pos + 5], bytes[pos + 6], bytes[pos + 7]])
-            as usize;
+        let size = u32::from_le_bytes([
+            bytes[pos + 4],
+            bytes[pos + 5],
+            bytes[pos + 6],
+            bytes[pos + 7],
+        ]) as usize;
         pos += 8;
         if pos + size > bytes.len() {
             break;
         }
         if id == b"fmt " && size >= 16 {
             channels = u16::from_le_bytes([bytes[pos + 2], bytes[pos + 3]]);
-            sample_rate =
-                u32::from_le_bytes([bytes[pos + 4], bytes[pos + 5], bytes[pos + 6], bytes[pos + 7]]);
+            sample_rate = u32::from_le_bytes([
+                bytes[pos + 4],
+                bytes[pos + 5],
+                bytes[pos + 6],
+                bytes[pos + 7],
+            ]);
             bits_per_sample = u16::from_le_bytes([bytes[pos + 14], bytes[pos + 15]]);
         } else if id == b"data" {
             if bits_per_sample != 16 {
@@ -122,7 +130,10 @@ pub fn decode_wav_i16(bytes: &[u8]) -> Result<(u32, Vec<i16>)> {
             if ch == 1 && sample_rate == TARGET_SAMPLE_RATE {
                 return Ok((sample_rate, raw_samples));
             }
-            let floats: Vec<f32> = raw_samples.into_iter().map(|s| s as f32 / 32768.0).collect();
+            let floats: Vec<f32> = raw_samples
+                .into_iter()
+                .map(|s| s as f32 / 32768.0)
+                .collect();
             return Ok((
                 TARGET_SAMPLE_RATE,
                 resample_to_16k_mono(&floats, sample_rate, channels),
@@ -139,7 +150,9 @@ mod tests {
 
     #[test]
     fn wav_and_b64_round_trip_and_resample() {
-        let orig: Vec<i16> = (0..320).map(|i| ((i as f32 * 0.1).sin() * 10_000.0) as i16).collect();
+        let orig: Vec<i16> = (0..320)
+            .map(|i| ((i as f32 * 0.1).sin() * 10_000.0) as i16)
+            .collect();
         let wav = encode_wav_i16(&orig, TARGET_SAMPLE_RATE);
         let (rate, decoded) = decode_wav_i16(&wav).unwrap();
         assert_eq!(rate, TARGET_SAMPLE_RATE);

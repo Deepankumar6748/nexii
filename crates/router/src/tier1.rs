@@ -61,10 +61,8 @@ fn grammars() -> &'static CompiledGrammars {
         add_task: Regex::new(r"(?i)^add task (.+)$").unwrap(),
         mark_done: Regex::new(r"(?i)^mark (.+?) (?:as )?done$").unwrap(),
         remove_task: Regex::new(r"(?i)^(?:remove|delete|cancel) task (.+)$").unwrap(),
-        remind_in: Regex::new(
-            r"(?i)^remind me in (\d{1,4}) (?:min|mins|minute|minutes) to (.+)$",
-        )
-        .unwrap(),
+        remind_in: Regex::new(r"(?i)^remind me in (\d{1,4}) (?:min|mins|minute|minutes) to (.+)$")
+            .unwrap(),
         undo: Regex::new(
             r"(?i)^undo(?: (?:that|(?:the )?last(?: (?:task|action|change|reminder|one))?))?$",
         )
@@ -78,10 +76,7 @@ fn grammars() -> &'static CompiledGrammars {
 /// Whole-utterance deterministic parser. Any non-matching or multi-clause input
 /// returns `None` so it routes cleanly to Tier-2 LLM.
 pub fn parse_tier1(raw: &str, default_focus_label: &str) -> Option<Tier1Intent> {
-    let trimmed = raw
-        .trim()
-        .trim_end_matches(['.', '!', '?'])
-        .trim();
+    let trimmed = raw.trim().trim_end_matches(['.', '!', '?']).trim();
     if trimmed.is_empty() {
         return None;
     }
@@ -211,7 +206,10 @@ mod tests {
         );
         // Substring safety: conversational sentences must fall through to Tier-2 LLM
         assert_eq!(
-            parse_tier1("Could you maybe add task and also plan my afternoon?", "Deep work"),
+            parse_tier1(
+                "Could you maybe add task and also plan my afternoon?",
+                "Deep work"
+            ),
             None
         );
         assert_eq!(

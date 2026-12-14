@@ -51,7 +51,8 @@ mod tests {
         assert!(!wrapped.contains("\x1b"));
         assert!(!wrapped.contains("\x07"));
         // Inner closing tag must be escaped
-        let inner = &wrapped[wrapped.find('\n').unwrap() + 1..wrapped.rfind("</untrusted>").unwrap()];
+        let inner =
+            &wrapped[wrapped.find('\n').unwrap() + 1..wrapped.rfind("</untrusted>").unwrap()];
         assert!(!inner.contains("</untrusted>"));
         assert!(inner.contains("&lt;/untrusted&gt;"));
     }

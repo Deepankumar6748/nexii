@@ -23,7 +23,8 @@ pub fn check_deny_list(
     if !in_workdir && (norm == brain_norm || norm.starts_with(&(brain_norm.clone() + "/"))) {
         return Some(DenyReason {
             rule: "nexii_state_dir",
-            message: "Access to Nexii internal state/secrets directory is permanently denied".into(),
+            message: "Access to Nexii internal state/secrets directory is permanently denied"
+                .into(),
         });
     }
 
@@ -140,16 +141,61 @@ mod tests {
     fn blocks_sensitive_files_and_state_dir() {
         let state = PathBuf::from(r"C:\Users\TestUser\AppData\Local\nexii");
         let wd = state.join("workdir");
-        assert!(check_deny_list(&state.join("secrets").join("tls.key"), &state, Some(&wd)).is_some());
-        assert!(check_deny_list(&state.join("db").join("nexii.sqlite3"), &state, Some(&wd)).is_some());
+        assert!(
+            check_deny_list(&state.join("secrets").join("tls.key"), &state, Some(&wd)).is_some()
+        );
+        assert!(
+            check_deny_list(&state.join("db").join("nexii.sqlite3"), &state, Some(&wd)).is_some()
+        );
         assert!(check_deny_list(&wd.join("notes.md"), &state, Some(&wd)).is_none());
         assert!(check_deny_list(&wd.join(".env"), &state, Some(&wd)).is_some());
-        assert!(check_deny_list(Path::new(r"C:\Users\TestUser\Documents\GitHub\NexInvo\.env.local"), &state, Some(&wd)).is_some());
-        assert!(check_deny_list(Path::new(r"C:\Users\TestUser\Documents\GitHub\NexInvo\.git\config"), &state, Some(&wd)).is_some());
-        assert!(check_deny_list(Path::new(r"C:\Users\TestUser\Documents\GitHub\NexInvo\certs\prod.pem"), &state, Some(&wd)).is_some());
-        assert!(check_deny_list(Path::new(r"C:\Users\TestUser\Documents\GitHub\NexInvo\secrets\keys.json"), &state, Some(&wd)).is_some());
-        assert!(check_deny_list(Path::new(r"C:\Users\TestUser\Documents\GitHub\NexInvo\README.md"), &state, Some(&wd)).is_none());
-        assert!(contains_appsettings_secrets("appsettings.Production.json", r#"{"ConnectionStrings":{"Default":"Password=abc"}}"#));
-        assert!(!contains_appsettings_secrets("appsettings.json", r#"{"Logging":{"LogLevel":{"Default":"Information"}}}"#));
+        assert!(
+            check_deny_list(
+                Path::new(r"C:\Users\TestUser\Documents\GitHub\NexInvo\.env.local"),
+                &state,
+                Some(&wd)
+            )
+            .is_some()
+        );
+        assert!(
+            check_deny_list(
+                Path::new(r"C:\Users\TestUser\Documents\GitHub\NexInvo\.git\config"),
+                &state,
+                Some(&wd)
+            )
+            .is_some()
+        );
+        assert!(
+            check_deny_list(
+                Path::new(r"C:\Users\TestUser\Documents\GitHub\NexInvo\certs\prod.pem"),
+                &state,
+                Some(&wd)
+            )
+            .is_some()
+        );
+        assert!(
+            check_deny_list(
+                Path::new(r"C:\Users\TestUser\Documents\GitHub\NexInvo\secrets\keys.json"),
+                &state,
+                Some(&wd)
+            )
+            .is_some()
+        );
+        assert!(
+            check_deny_list(
+                Path::new(r"C:\Users\TestUser\Documents\GitHub\NexInvo\README.md"),
+                &state,
+                Some(&wd)
+            )
+            .is_none()
+        );
+        assert!(contains_appsettings_secrets(
+            "appsettings.Production.json",
+            r#"{"ConnectionStrings":{"Default":"Password=abc"}}"#
+        ));
+        assert!(!contains_appsettings_secrets(
+            "appsettings.json",
+            r#"{"Logging":{"LogLevel":{"Default":"Information"}}}"#
+        ));
     }
 }

@@ -147,12 +147,47 @@ mod tests {
         let repo = gh.join("DemoRepo");
         std::fs::create_dir_all(&repo).unwrap();
 
-        assert!(Command::new("git").arg("init").current_dir(&repo).status().unwrap().success());
-        assert!(Command::new("git").args(["config", "user.email", "test@example.com"]).current_dir(&repo).status().unwrap().success());
-        assert!(Command::new("git").args(["config", "user.name", "Nexii Test"]).current_dir(&repo).status().unwrap().success());
+        assert!(
+            Command::new("git")
+                .arg("init")
+                .current_dir(&repo)
+                .status()
+                .unwrap()
+                .success()
+        );
+        assert!(
+            Command::new("git")
+                .args(["config", "user.email", "test@example.com"])
+                .current_dir(&repo)
+                .status()
+                .unwrap()
+                .success()
+        );
+        assert!(
+            Command::new("git")
+                .args(["config", "user.name", "Nexii Test"])
+                .current_dir(&repo)
+                .status()
+                .unwrap()
+                .success()
+        );
         std::fs::write(repo.join("README.md"), "# Demo\n").unwrap();
-        assert!(Command::new("git").args(["add", "README.md"]).current_dir(&repo).status().unwrap().success());
-        assert!(Command::new("git").args(["commit", "-m", "init commit"]).current_dir(&repo).status().unwrap().success());
+        assert!(
+            Command::new("git")
+                .args(["add", "README.md"])
+                .current_dir(&repo)
+                .status()
+                .unwrap()
+                .success()
+        );
+        assert!(
+            Command::new("git")
+                .args(["commit", "-m", "init commit"])
+                .current_dir(&repo)
+                .status()
+                .unwrap()
+                .success()
+        );
         // Add one untracked file so dirty_files == 1
         std::fs::write(repo.join("scratch.txt"), "dirty").unwrap();
 
@@ -164,7 +199,12 @@ mod tests {
         assert_eq!(snaps.len(), 1);
         assert_eq!(snaps[0].name, "DemoRepo");
         assert_eq!(snaps[0].dirty_files, 1);
-        assert!(snaps[0].recent_commits.iter().any(|c| c.contains("init commit")));
+        assert!(
+            snaps[0]
+                .recent_commits
+                .iter()
+                .any(|c| c.contains("init commit"))
+        );
 
         let persisted = store.list_project_snapshots().unwrap();
         assert_eq!(persisted.len(), 1);

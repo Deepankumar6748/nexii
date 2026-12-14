@@ -5,7 +5,9 @@ use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, Server
 use rustls::crypto::ring::default_provider;
 use rustls::crypto::verify_tls13_signature;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer, ServerName, UnixTime};
-use rustls::{ClientConfig, DigitallySignedStruct, Error as TlsError, ServerConfig, SignatureScheme};
+use rustls::{
+    ClientConfig, DigitallySignedStruct, Error as TlsError, ServerConfig, SignatureScheme,
+};
 use sha2::{Digest, Sha256};
 use std::net::IpAddr;
 use std::path::Path;
@@ -50,10 +52,18 @@ pub fn load_or_create_brain_tls(
     }
 
     let mut params = CertificateParams::default();
-    params.distinguished_name.push(DnType::CommonName, "nexii-brain");
-    params.subject_alt_names.push(SanType::DnsName("localhost".try_into()?));
-    params.subject_alt_names.push(SanType::DnsName("nexii-brain.local".try_into()?));
-    params.subject_alt_names.push(SanType::IpAddress(IpAddr::from([127, 0, 0, 1])));
+    params
+        .distinguished_name
+        .push(DnType::CommonName, "nexii-brain");
+    params
+        .subject_alt_names
+        .push(SanType::DnsName("localhost".try_into()?));
+    params
+        .subject_alt_names
+        .push(SanType::DnsName("nexii-brain.local".try_into()?));
+    params
+        .subject_alt_names
+        .push(SanType::IpAddress(IpAddr::from([127, 0, 0, 1])));
     for san in extra_sans {
         if let Ok(ip) = san.parse::<IpAddr>() {
             params.subject_alt_names.push(SanType::IpAddress(ip));
@@ -134,7 +144,9 @@ impl ServerCertVerifier for PinnedCertVerifier {
         _cert: &CertificateDer<'_>,
         _dss: &DigitallySignedStruct,
     ) -> std::result::Result<HandshakeSignatureValid, TlsError> {
-        Err(TlsError::General("TLS 1.2 disabled; TLS 1.3 required".into()))
+        Err(TlsError::General(
+            "TLS 1.2 disabled; TLS 1.3 required".into(),
+        ))
     }
 
     fn verify_tls13_signature(
@@ -183,7 +195,8 @@ pub fn client_tls_config_pinned(expected_sha256_hex: &str) -> Result<Arc<ClientC
 /// Client TLS config used ONLY during initial 6-digit pairing to capture the cert fingerprint,
 /// which is then authenticated via the 6-digit pairing proof and pinned permanently.
 #[allow(deprecated)]
-pub fn client_tls_config_for_pairing() -> Result<(Arc<ClientConfig>, Arc<std::sync::Mutex<Option<String>>>)> {
+pub fn client_tls_config_for_pairing()
+-> Result<(Arc<ClientConfig>, Arc<std::sync::Mutex<Option<String>>>)> {
     let provider = Arc::new(default_provider());
     let verifier = Arc::new(PinnedCertVerifier {
         expected_sha256: None,
@@ -258,13 +271,8 @@ mod tests {
     #[test]
     fn generates_and_verifies_pinned_tls_identity() {
         let dir = TempDir::new().unwrap();
-        let id = load_or_create_brain_tls(
-            dir.path(),
-            &[],
-            |b| Ok(b.to_vec()),
-            |b| Ok(b.to_vec()),
-        )
-        .unwrap();
+        let id = load_or_create_brain_tls(dir.path(), &[], |b| Ok(b.to_vec()), |b| Ok(b.to_vec()))
+            .unwrap();
         let _srv = server_tls_config(&id).unwrap();
         let _cli = client_tls_config_pinned(&id.cert_sha256).unwrap();
 

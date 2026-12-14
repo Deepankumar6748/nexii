@@ -3,9 +3,7 @@ use anyhow::Result;
 #[cfg(windows)]
 pub fn dpapi_protect(plaintext: &[u8], entropy: Option<&[u8]>) -> Result<Vec<u8>> {
     use windows_sys::Win32::Foundation::LocalFree;
-    use windows_sys::Win32::Security::Cryptography::{
-        CRYPT_INTEGER_BLOB, CryptProtectData,
-    };
+    use windows_sys::Win32::Security::Cryptography::{CRYPT_INTEGER_BLOB, CryptProtectData};
 
     let mut in_blob = CRYPT_INTEGER_BLOB {
         cbData: u32::try_from(plaintext.len())?,
@@ -39,9 +37,7 @@ pub fn dpapi_protect(plaintext: &[u8], entropy: Option<&[u8]>) -> Result<Vec<u8>
             std::io::Error::last_os_error()
         ));
     }
-    let slice = unsafe {
-        std::slice::from_raw_parts(out_blob.pbData, out_blob.cbData as usize)
-    };
+    let slice = unsafe { std::slice::from_raw_parts(out_blob.pbData, out_blob.cbData as usize) };
     let out = slice.to_vec();
     unsafe {
         LocalFree(out_blob.pbData as _);
@@ -52,9 +48,7 @@ pub fn dpapi_protect(plaintext: &[u8], entropy: Option<&[u8]>) -> Result<Vec<u8>
 #[cfg(windows)]
 pub fn dpapi_unprotect(ciphertext: &[u8], entropy: Option<&[u8]>) -> Result<Vec<u8>> {
     use windows_sys::Win32::Foundation::LocalFree;
-    use windows_sys::Win32::Security::Cryptography::{
-        CRYPT_INTEGER_BLOB, CryptUnprotectData,
-    };
+    use windows_sys::Win32::Security::Cryptography::{CRYPT_INTEGER_BLOB, CryptUnprotectData};
 
     let mut in_blob = CRYPT_INTEGER_BLOB {
         cbData: u32::try_from(ciphertext.len())?,
@@ -88,9 +82,7 @@ pub fn dpapi_unprotect(ciphertext: &[u8], entropy: Option<&[u8]>) -> Result<Vec<
             std::io::Error::last_os_error()
         ));
     }
-    let slice = unsafe {
-        std::slice::from_raw_parts(out_blob.pbData, out_blob.cbData as usize)
-    };
+    let slice = unsafe { std::slice::from_raw_parts(out_blob.pbData, out_blob.cbData as usize) };
     let out = slice.to_vec();
     unsafe {
         LocalFree(out_blob.pbData as _);

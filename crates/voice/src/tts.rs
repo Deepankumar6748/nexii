@@ -89,6 +89,8 @@ fn synthesize_blocking(models_dir: &PathBuf, text: &str) -> Result<(u32, Vec<i16
     #[cfg(not(windows))]
     {
         let _ = (models_dir, out_path);
-        Err(anyhow!("No local TTS backend configured (set NEXII_TTS_CMD)"))
+        Err(anyhow!(
+            "No local TTS backend configured (set NEXII_TTS_CMD)"
+        ))
     }
 }
