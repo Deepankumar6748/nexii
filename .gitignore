@@ -1,0 +1,10 @@
+/target
+config.toml
+/data/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.dpapi
+*.der
+*.log
+.env

@@ -1,0 +1,25 @@
+[package]
+name = "router"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+async-trait.workspace = true
+chrono.workspace = true
+core-types = { path = "../core-types" }
+llm = { path = "../llm" }
+memory-store = { path = "../memory-store" }
+policy = { path = "../policy" }
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

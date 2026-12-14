@@ -1,0 +1,43 @@
+# Nexii v2 Example Configuration
+# Copy to %LOCALAPPDATA%\nexii\config.toml (never commit runtime config or keys to git).
+
+[general]
+assistant_name = "Nexii"
+wake_phrase = "Hey Nexii"
+skills_dir = "C:\\Users\\YOUR_USER\\Documents\\GitHub\\nexii\\skills"
+# Runtime state (db, secrets, audit, logs, backups) defaults to %LOCALAPPDATA%\nexii
+
+[sandbox]
+github_root = "C:\\Users\\YOUR_USER\\Documents\\GitHub"
+# Optional scratch dir for generated notes inside %LOCALAPPDATA%\nexii\workdir
+approval_timeout_secs = 60
+
+[server]
+# Keep loopback unless remote access is explicitly configured on a private interface.
+bind_addr = "127.0.0.1:11440"
+max_failed_handshakes_per_min = 10
+
+[client]
+# On laptop: wss://<desktop-lan-ip>:11440/ws
+brain_ws_url = "wss://127.0.0.1:11440/ws"
+heartbeat_interval_secs = 2
+offline_timeout_secs = 6
+
+[ollama]
+base_url = "http://127.0.0.1:11434"
+primary_model = "gemma4:e4b"
+code_model = "qwen2.5-coder:14b"
+fast_fallback_model = "qwen2.5:7b"
+num_ctx = 16384
+keep_alive = "-1"
+fast_turn_thinking = false
+planning_turn_thinking = true
+max_tool_iterations = 6
+tool_timeout_secs = 8
+turn_deadline_secs = 20
+
+[work]
+morning_align_hour = 9
+default_focus_mins = 45
+timezone = "Asia/Kolkata"
+watched_repos = ["example-repo"]
