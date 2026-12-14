@@ -11,16 +11,17 @@ chrono.workspace = true
 core-types = { path = "../core-types" }
 futures-util.workspace = true
 memory-store = { path = "../memory-store" }
-nexii-brain = { path = "../nexii-brain" }
-nexii-desk = { path = "../nexii-desk" }
 policy = { path = "../policy" }
 protocol = { path = "../protocol" }
 router = { path = "../router" }
 serde_json.workspace = true
 tempfile.workspace = true
 tokio.workspace = true
-tokio-rustls.workspace = true
 tokio-tungstenite.workspace = true
 tokio-util.workspace = true
-voice = { path = "../voice" }
 work-engine = { path = "../work-engine" }
+
+[dev-dependencies]
+nexii-brain = { path = "../nexii-brain" }
+nexii-desk = { path = "../nexii-desk" }
+voice = { path = "../voice" }

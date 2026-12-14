@@ -19,7 +19,6 @@ sha2.workspace = true
 subtle.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
-tokio-rustls.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]

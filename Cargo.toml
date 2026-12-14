@@ -19,7 +19,6 @@ members = [
 [workspace.package]
 edition = "2024"
 version = "0.1.0"
-license = "MIT"
 
 [workspace.dependencies]
 anyhow = "1.0.105"
